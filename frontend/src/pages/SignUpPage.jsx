@@ -1,12 +1,16 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { User, ImagePlus, Mail, Lock, Loader2, EyeOff, Eye } from "lucide-react";
 import AuthImagePattern from "../components/AuthImagePattern.jsx";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { registerSchema } from "../lib/schemaValidation.js";
 import { useAuthStore } from "../store/useAuthStore.js";
+import { Button } from "../components/Button";
+import { Input } from "../components/Input";
 
 const SignUpPage = () => {
+
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     fullName: "",
@@ -34,11 +38,10 @@ const SignUpPage = () => {
       }));
     }
   };
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const result = registerSchema.safeParse(formData);
-    console.log("login schema result", result);
 
     if (!result.success) {
       const fieldErrors = result.error.format();
@@ -57,190 +60,160 @@ const SignUpPage = () => {
         }
       });
     } else {
-      console.log("signup data: -> ", result.data);
       const formDataToSend = new FormData();
       for (const key in result.data) {
         formDataToSend.append(key, result.data[key]);
       }
 
-      signup(formDataToSend);
+      const isSuccess = await signup(formDataToSend);
+      if(isSuccess) navigate("/login");
     }
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 w-full">
-      {/* Right Side */}
+    <div className="min-h-screen grid lg:grid-cols-2 w-full bg-background text-foreground">
+      {/* Right Side - Image Pattern */}
+      <div className="hidden lg:block h-full bg-muted relative overflow-hidden">
+        <div className="absolute inset-0 bg-primary/20 backdrop-blur-3xl z-10" />
+        <AuthImagePattern
+          title="Join our community"
+          subtitle="Start your streaming journey today."
+        />
+      </div>
 
-      <AuthImagePattern
-        title="Join our community"
-        subtitle="Be heard, be seen — join now to start tweeting and streaming."
-      />
-      <div className="max-w-xl space-y-8 sm:ml-24">
-        {/* Left Side */}
-        <div className="flex flex-col justify-center items-center p-3 sm:px-12 w-full gap-2">
-          <div className="flex flex-col items-center w-full text-center gap-2">
-            <div
-              className="h-12 w-32 rounded-xl bg-primary/10 flex items-center justify-center 
-            group-hover:bg-primary/10 transition-colors"
-              style={{ fontFamily: "Dancing Script" }}
-            >
-              <span className="text-cyan-500 font-extrabold text-4xl tracking-tighter">
-                stream
-              </span>
-              <span className="text-3xl font-bold">X</span>
+      {/* Left Side - Form */}
+      <div className="flex items-center justify-center p-6 sm:p-12 relative">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-purple-600/5 pointer-events-none" />
+        <div className="w-full max-w-md space-y-8 glass-card p-8 rounded-2xl relative z-10">
+          <div className="text-center space-y-2">
+            <div className="flex justify-center mb-6">
+              <div className="h-12 w-12 bg-gradient-to-br from-primary to-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-primary/25">
+                <span className="text-white font-bold text-2xl">S</span>
+              </div>
             </div>
-
-            <div>
-              <h4>Create Account</h4>
-              <p className="text-base-content/60 text-base">
-                Get started with your free account
-              </p>
-            </div>
+            <h1 className="text-3xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">Create Account</h1>
+            <p className="text-muted-foreground">
+              Get started with your free account
+            </p>
           </div>
-          <form
-            className="space-y-5 text-base-content/60"
-            onSubmit={handleSubmit}
-          >
-            <div className="w-full">
-              <label className="font-semibold  text-[1.03rem]">Full Name</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 top-2.5 pl-3">
-                  <User className="size-4.5 " />
+
+          <form className="space-y-4" onSubmit={handleSubmit}>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium leading-none">Full Name</label>
+                <div className="relative group">
+                  <User className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                  <Input
+                    type="text"
+                    name="fullName"
+                    value={formData.fullName}
+                    onChange={handleChange}
+                    className="pl-10"
+                    placeholder="John Doe"
+                  />
                 </div>
-                <input
-                  type="text"
-                  name="fullName"
-                  value={formData.fullName}
-                  onChange={handleChange}
-                  className="border-1 border-gray-600 rounded-1 h-9.5 pl-10 w-full text-[initial]"
-                  placeholder="John Doe"
-                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium leading-none">Username</label>
+                <div className="relative group">
+                  <User className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                  <Input
+                    type="text"
+                    name="username"
+                    value={formData.username}
+                    onChange={handleChange}
+                    className="pl-10"
+                    placeholder="johndoe"
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="w-full">
-              <label className="font-semibold  text-[1.03rem]">Username</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 top-2.5 pl-3">
-                  <User className="size-4.5 " />
-                </div>
-                <input
-                  type="text"
-                  name="username"
-                  value={formData.username}
-                  onChange={handleChange}
-                  className="border-1 border-gray-600 rounded-1 h-9.5 pl-10 w-full text-[initial]"
-                  placeholder="John Doe"
-                />
-              </div>
-            </div>
-
-            <div className="w-full">
-              <label className="font-semibold  text-[1.03rem]">Email</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 top-2.5 pl-3">
-                  <Mail className="size-4.5 " />
-                </div>
-                <input
+            <div className="space-y-2">
+              <label className="text-sm font-medium leading-none">Email</label>
+              <div className="relative group">
+                <Mail className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                <Input
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className="border-1 border-gray-600 rounded-1 h-9.5 pl-10 w-full text-[initial]"
-                  placeholder="johndoe@email.com"
+                  className="pl-10"
+                  placeholder="name@example.com"
                 />
               </div>
             </div>
 
-            <div className="w-full">
-              <label className="font-semibold  text-[1.03rem]">Password</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 top-2.5 pl-3">
-                  <Lock className="size-4.5 " />
-                </div>
-                <input
+            <div className="space-y-2">
+              <label className="text-sm font-medium leading-none">Password</label>
+              <div className="relative group">
+                <Lock className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                <Input
                   type={showPassword ? "text" : "password"}
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="border-1 border-gray-600 rounded-1 h-9.5 w-full pl-10 text-[initial]"
+                  className="pl-10 pr-10"
                   placeholder="••••••••"
                 />
                 <button 
-                type="button"
-                className="absolute right-0 inset-y-0 pr-3"
-                onClick={() => setShowPassword(!showPassword)}
+                  type="button"
+                  className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground transition-colors"
+                  onClick={() => setShowPassword(!showPassword)}
                 >
-                  {
-                    showPassword ? (
-                      <Eye className="size-4.5"/>
-                    ) : (
-                      <EyeOff className="size-4.5" />
-                    )
-                  }
+                  {showPassword ? <Eye className="h-5 w-5"/> : <EyeOff className="h-5 w-5" />}
                 </button>
               </div>
             </div>
 
-            <div className="sm:flex justify-between gap-3">
-              <div className="sm:flex-1 mb-3">
-                <label className="font-semibold  text-[1.03rem]">Avatar</label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 top-2.5 pl-3">
-                    <ImagePlus className="size-4.5 " />
-                  </div>
-                  <input
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="text-sm font-medium leading-none">Avatar</label>
+                <div className="relative group">
+                  <ImagePlus className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                  <Input
                     type="file"
                     name="avatar"
                     accept="image/*"
                     onChange={handleChange}
-                    className="border-1 border-gray-600 rounded-1 h-9.5 pl-10 w-full  py-2 px-1.5"
+                    className="pl-10 py-2 h-10"
                   />
                 </div>
               </div>
 
-              <div className="flex-1">
-                <label className="font-semibold  text-[1.03rem]">
-                  Cover Image
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 top-2.5 pl-3">
-                    <ImagePlus className="size-4.5 " />
-                  </div>
-                  <input
+              <div className="space-y-2">
+                <label className="text-sm font-medium leading-none">Cover Image</label>
+                <div className="relative group">
+                  <ImagePlus className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                  <Input
                     type="file"
                     name="coverImage"
                     accept="image/*"
                     onChange={handleChange}
-                    className="border-1 border-gray-600 rounded-1 h-9.5 pl-10 w-full  py-2 px-1.5"
+                    className="pl-10 py-2 h-10"
                   />
                 </div>
               </div>
             </div>
 
-            <button
-              type="submit"
-              className="w-full bg-cyan-500/80 p-2 font-medium shadow-lg rounded text-[initial]"
-              disabled={isSigningUp}
-            >
+            <Button type="submit" className="w-full mt-2 bg-gradient-to-r from-primary to-purple-600 hover:opacity-90 transition-opacity" disabled={isSigningUp}>
               {isSigningUp ? (
                 <>
-                  <Loader2 className="size-5 animate-spin" />
-                  Loading...
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creating account...
                 </>
               ) : (
                 "Create Account"
               )}
-            </button>
+            </Button>
           </form>
 
-          <div>
-            <p className="text-base-content/60">
-              Already have an account?{" "}
-              <Link to="/login" className="link link-primary">
-                Sign in
-              </Link>
-            </p>
+          <div className="text-center text-sm text-muted-foreground">
+            Already have an account?{" "}
+            <Link to="/login" className="font-medium text-primary hover:text-primary/80 hover:underline">
+              Sign in
+            </Link>
           </div>
         </div>
       </div>

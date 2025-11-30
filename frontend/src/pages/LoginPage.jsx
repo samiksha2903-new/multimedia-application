@@ -1,20 +1,23 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Mail, Lock, Loader2, Eye, EyeOff } from "lucide-react";
 import AuthImagePattern from "../components/AuthImagePattern";
-import { Link } from "react-router-dom";
+import { Link , useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { loginSchema } from "../lib/schemaValidation";
 import { useAuthStore } from "../store/useAuthStore";
+import { Button } from "../components/Button";
+import { Input } from "../components/Input";
 
 const LoginPage = () => {
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     password: ""
   });
 
-  const { login, isLoggingIn} = useAuthStore();
-  
+  const { login, isLoggingIn } = useAuthStore();
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -22,124 +25,115 @@ const LoginPage = () => {
     });
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const result = loginSchema.safeParse(formData);
     if (!result.success) {
       const fieldErrors = result.error.format();
-
       if(fieldErrors.email) toast.error(fieldErrors.email?._errors[0]);
       if(fieldErrors.password) toast.error(fieldErrors.password?._errors[0]);
     } else {
-      console.log("login data result:- ", result.data);
-      login(result.data);
+      const isSuccess = await login(result.data);
+      if(isSuccess) navigate("/");
     }
   }
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 w-full">
+    <div className="min-h-screen grid lg:grid-cols-2 w-full bg-background text-foreground">
+      {/* Right Side - Image Pattern */}
+      <div className="hidden lg:block h-full bg-muted relative overflow-hidden">
+        <div className="absolute inset-0 bg-primary/20 backdrop-blur-3xl z-10" />
+        <AuthImagePattern
+          title="Welcome back!"
+          subtitle="Sign in to continue watching your favorite content."
+        />
+      </div>
 
-      {/* Right Side */}
-
-      <AuthImagePattern
-        title="Join our community"
-        subtitle="Continue where you left off — post updates and watch videos seamlessly."
-      />
-
-      <div className="max-w-xl space-y-8 sm:ml-24 py-12">
-        {/* Left Side */}
-        <div className="flex flex-col justify-center items-center p-6 sm:p-12 w-full gap-3">
-          <div className="flex flex-col items-center w-full text-center gap-4">
-            <div
-              className="h-12 w-32 rounded-xl bg-primary/10 flex items-center justify-center 
-            group-hover:bg-primary/10 transition-colors"
-              style={{ fontFamily: "Dancing Script" }}
-            >
-              <span className="text-cyan-500 font-extrabold text-4xl tracking-tighter">
-                stream
-              </span>
-              <span className="text-3xl font-bold">X</span>
+      {/* Left Side - Form */}
+      <div className="flex items-center justify-center p-6 sm:p-12 relative">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-purple-600/5 pointer-events-none" />
+        <div className="w-full max-w-md space-y-8 glass-card p-8 rounded-2xl relative z-10">
+          <div className="text-center space-y-2">
+            <div className="flex justify-center mb-6">
+              <div className="h-12 w-12 bg-gradient-to-br from-primary to-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-primary/25">
+                <span className="text-white font-bold text-2xl">S</span>
+              </div>
             </div>
-
-            <div>
-              <h4>Welcome Back</h4>
-              <p className="text-base-content/60  text-base">
-                Sign in to your account
-              </p>
-            </div>
+            <h1 className="text-3xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">Welcome Back</h1>
+            <p className="text-muted-foreground">
+              Enter your credentials to access your account
+            </p>
           </div>
-          <form className="space-y-6 w-full flex flex-col gap-2.5 text-base-content/60 " onSubmit={handleSubmit}>
-            <div className="w-full">
-              <label className="font-semibold text-[1.03rem]">
+
+          <form className="space-y-6" onSubmit={handleSubmit}>
+            <div className="space-y-2">
+              <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
                 Email
               </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 top-2.5 pl-3">
-                  <Mail className="size-4.5" />
-                </div>
-                <input
+              <div className="relative group">
+                <Mail className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                <Input
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className="border-1 border-gray-600 rounded-1 h-9.5 pl-10 w-full text-[initial]"
-                  placeholder="johndoe@email.com"
+                  className="pl-10"
+                  placeholder="name@example.com"
                 />
               </div>
             </div>
 
-            <div className="w-full">
-              <label className="font-semibold text-[1.03rem]">
+            <div className="space-y-2">
+              <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
                 Password
               </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 top-2.5 pl-3">
-                  <Lock className="size-4.5" />
-                </div>
-                <input
+              <div className="relative group">
+                <Lock className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                <Input
                   type={showPassword ? "text" : "password"}
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="border-1 border-gray-600 rounded-1 h-9.5 w-full pl-10 text-[initial]"
+                  className="pl-10 pr-10"
                   placeholder="••••••••"
                 />
                 <button 
-                type="button"
-                className="absolute right-0 inset-y-0 pr-3"
-                onClick={() => setShowPassword(!showPassword)}
+                  type="button"
+                  className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground transition-colors"
+                  onClick={() => setShowPassword(!showPassword)}
                 >
-                  {
-                    showPassword ? (
-                      <Eye className="size-4.5"/>
-                    ) : (
-                      <EyeOff className="size-4.5" />
-                    )
-                  }
+                  {showPassword ? <Eye className="h-5 w-5"/> : <EyeOff className="h-5 w-5" />}
                 </button>
               </div>
             </div>
 
-            <button
-              type="submit"
-              className="w-full bg-cyan-500/80 p-2 font-medium shadow-lg rounded text-[initial]" disabled={isLoggingIn}
-            >
-              { isLoggingIn ? (
+            <div className="flex items-center justify-end">
+              <Link 
+                to="/forgot-password" 
+                className="text-sm font-medium text-primary hover:text-primary/80 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+
+            <Button type="submit" className="w-full bg-gradient-to-r from-primary to-purple-600 hover:opacity-90 transition-opacity" disabled={isLoggingIn}>
+              {isLoggingIn ? (
                 <>
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                  Loading...
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Signing in...
                 </>
               ) : (
                 "Sign in"
-              ) }
-            </button>
+              )}
+            </Button>
           </form>
 
-          <div>
-            <p className="text-base-content/60 ">Don't have an account? {" "} 
-              <Link to="/signup" className="link link-primary">Create account</Link>
-            </p>
+          <div className="text-center text-sm text-muted-foreground">
+            Don't have an account?{" "} 
+            <Link to="/signup" className="font-medium text-primary hover:text-primary/80 hover:underline">
+              Create account
+            </Link>
           </div>
         </div>
       </div>
